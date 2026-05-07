@@ -1,0 +1,90 @@
+@using BlackHat.Vrs.Domain
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mercedes-Benz Yetkili Servisi</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><img src="/images/brand/mercedes-logo.jpg" asp-append-version="true" alt="Mercedes-Benz logosu" /></span>
+                <span>Mercedes-Benz<br />Yetkili Servisi</span>
+            </a>
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <nav class="nav flex-column gap-1">
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Ana Ekran</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Users">Kullanicilar</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Roles">Roller</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="SpareParts">Yedek Parcalar</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Services">Hizmetler</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Reports">Raporlar</a>
+                        <a class="nav-link" asp-controller="Advisor" asp-action="Appointments">Danisman Paneli</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Danisman))
+                    {
+                        <a class="nav-link" asp-controller="Advisor" asp-action="Appointments">Randevular</a>
+                        <a class="nav-link" asp-controller="Advisor" asp-action="WorkOrders">Is Emirleri</a>
+                        <a class="nav-link" asp-controller="Advisor" asp-action="Invoices">Faturalar</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Usta))
+                    {
+                        <a class="nav-link" asp-controller="Technician" asp-action="WorkOrders">Usta Is Paneli</a>
+                    }
+                    @if (User.IsInRole(RoleNames.Musteri))
+                    {
+                        <a class="nav-link" asp-controller="Customer" asp-action="Vehicles">Araclarim</a>
+                        <a class="nav-link" asp-controller="Customer" asp-action="Appointments">Randevularim</a>
+                        <a class="nav-link" asp-controller="Customer" asp-action="ServiceHistory">Servis Gecmisi</a>
+                        <a class="nav-link" asp-controller="Customer" asp-action="Invoices">Faturalarim</a>
+                    }
+                </nav>
+            }
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow"></div>
+                    <h1>@(ViewData["Title"] ?? "Yonetim Sistemi")</h1>
+                </div>
+                <div class="user-box">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <span>@User.Identity?.Name</span>
+                        <form asp-controller="Auth" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-light">Cikis</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-outline-light" asp-controller="Auth" asp-action="Login">Giris</a>
+                    }
+                </div>
+            </header>
+            <section class="content-wrap">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="alert alert-success">@success</div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+                @RenderBody()
+            </section>
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

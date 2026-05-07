@@ -1,0 +1,92 @@
+@model CustomerAppointmentPageViewModel
+@{
+    ViewData["Title"] = "Randevularim";
+    var activeVehicles = Model.Vehicles.Where(x => x.IsActive).ToList();
+    var hasActiveVehicles = activeVehicles.Count > 0;
+}
+<div class="panel mb-3">
+    <h5>Randevu Olustur</h5>
+    <form asp-action="CreateAppointment" method="post" class="row g-2">
+        @Html.AntiForgeryToken()
+        <div class="col-md-3">
+            <select name="VehicleVin" class="form-select" required disabled="@(!hasActiveVehicles)">
+                @if (!hasActiveVehicles)
+                {
+                    <option value="">Aktif arac bulunamadi</option>
+                }
+                else
+                {
+                    <option value="">Arac secin</option>
+                    @foreach (var vehicle in activeVehicles)
+                    {
+                        <option value="@vehicle.Vin">@vehicle.Plate - @vehicle.Model</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><input id="appointmentDate" name="AppointmentDate" type="date" class="form-control" value="@Model.Form.AppointmentDate.ToString("yyyy-MM-dd")" required /></div>
+        <div class="col-md-2">
+            <select id="slotSelect" name="AppointmentTime" class="form-select" required></select>
+            <div id="slotEmptyMessage" class="form-text text-danger d-none">Bu tarihte uygun randevu saati bulunmamaktadir.</div>
+        </div>
+        <div class="col-md-3"><input name="Description" class="form-control" placeholder="Aciklama" /></div>
+        <div class="col-md-2"><button class="btn btn-dark w-100" disabled="@(!hasActiveVehicles)">Gonder</button></div>
+    </form>
+</div>
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Tarih</th><th>Saat</th><th>Arac</th><th>Durum</th><th>Aciklama</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Appointments)
+        {
+            <tr>
+                <td>@item.AppointmentDate</td><td>@item.AppointmentTime.ToString("HH:mm")</td><td>@item.Plate</td><td><span class="status-pill">@item.Status</span></td><td>@item.Description</td>
+                <td class="text-end">
+                    @if (item.Status == AppointmentStatus.Beklemede)
+                    {
+                        <form asp-action="CancelAppointment" asp-route-id="@item.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-secondary">Iptal</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    const hasActiveVehicles = @(hasActiveVehicles.ToString().ToLowerInvariant());
+
+    async function loadSlots() {
+        const date = document.getElementById('appointmentDate').value;
+        const select = document.getElementById('slotSelect');
+        const message = document.getElementById('slotEmptyMessage');
+        const submit = select.closest('form').querySelector('button[type="submit"], button:not([type])');
+        select.innerHTML = '';
+        message.classList.add('d-none');
+        select.disabled = false;
+        submit.disabled = !hasActiveVehicles;
+        if (!date) return;
+        const res = await fetch(`/customer/appointments/slots?date=${date}`);
+        const slots = await res.json();
+        if (slots.length === 0) {
+            select.disabled = true;
+            submit.disabled = true;
+            message.classList.remove('d-none');
+            return;
+        }
+        for (const slot of slots) {
+            const option = document.createElement('option');
+            option.value = slot;
+            option.textContent = slot;
+            select.appendChild(option);
+        }
+        submit.disabled = !hasActiveVehicles;
+    }
+    document.getElementById('appointmentDate').addEventListener('change', loadSlots);
+    loadSlots();
+</script>
+}

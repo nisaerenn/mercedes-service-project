@@ -1,0 +1,18 @@
+@model IReadOnlyList<WorkOrderDto>
+@{
+    ViewData["Title"] = "Usta Is Paneli";
+}
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>No</th><th>Musteri</th><th>Arac</th><th>Durum</th><th>Olusturma</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.WorkOrderNo</td><td>@item.CustomerName</td><td>@item.Plate - @item.VehicleModel</td><td><span class="status-pill">@item.Status</span></td><td>@item.CreatedAt.ToShortDateString()</td>
+                <td class="text-end"><a class="btn btn-sm btn-dark" asp-action="Details" asp-route-id="@item.Id">Ac</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

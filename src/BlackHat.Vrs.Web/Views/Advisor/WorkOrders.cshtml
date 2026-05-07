@@ -1,0 +1,61 @@
+@model IReadOnlyList<WorkOrderDto>
+@{
+    ViewData["Title"] = "Danisman Is Emirleri";
+    var technicians = (IReadOnlyList<UserDto>)ViewBag.Technicians;
+    var services = (IReadOnlyList<ServiceDto>)ViewBag.Services;
+}
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>No</th><th>Musteri/Arac</th><th>Usta</th><th>Durum</th><th>Tutar</th><th>Islemler</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.WorkOrderNo</td>
+                <td>@item.CustomerName<br /><span class="text-muted">@item.Plate - @item.VehicleModel</span></td>
+                <td>@(item.TechnicianName ?? "Atanmadi")</td>
+                <td><span class="status-pill">@item.Status</span></td>
+                <td>@item.TotalAmount.ToString("C0")</td>
+                <td>
+                    <div class="d-grid gap-2">
+                        @if (!item.IsLocked && item.TechnicianId is null)
+                        {
+                            <form asp-action="Assign" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
+                                @Html.AntiForgeryToken()
+                                <select name="technicianId" class="form-select form-select-sm">
+                                    @foreach (var tech in technicians)
+                                    {
+                                        <option value="@tech.Id">@tech.FullName</option>
+                                    }
+                                </select>
+                                <button class="btn btn-sm btn-dark">Ata</button>
+                            </form>
+                        }
+                        @if (!item.IsLocked)
+                        {
+                            <form asp-action="AddService" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
+                                @Html.AntiForgeryToken()
+                                <select name="serviceId" class="form-select form-select-sm">
+                                    @foreach (var service in services)
+                                    {
+                                        <option value="@service.Id">@service.ServiceName (@service.BasePrice.ToString("C0"))</option>
+                                    }
+                                </select>
+                                <input name="quantity" type="number" min="1" value="1" class="form-control form-control-sm" style="width:75px" />
+                                <button class="btn btn-sm btn-outline-dark">Hizmet</button>
+                            </form>
+                        }
+                        @if (item.Status == WorkOrderStatus.Tamamlandi && !item.IsLocked)
+                        {
+                            <form asp-action="GenerateInvoice" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-dark">Fatura Kes</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

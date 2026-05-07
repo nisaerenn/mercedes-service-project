@@ -1,0 +1,17 @@
+@model IReadOnlyList<WorkOrderDto>
+@{
+    ViewData["Title"] = "Servis Gecmisi";
+}
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Is Emri</th><th>Arac</th><th>Danisman</th><th>Usta</th><th>Durum</th><th>Tutar</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.WorkOrderNo</td><td>@item.Plate - @item.VehicleModel</td><td>@item.AdvisorName</td><td>@item.TechnicianName</td><td><span class="status-pill">@item.Status</span></td><td>@item.TotalAmount.ToString("C0")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

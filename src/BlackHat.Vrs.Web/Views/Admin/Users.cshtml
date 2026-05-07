@@ -1,0 +1,48 @@
+@model IReadOnlyList<UserDto>
+@{
+    ViewData["Title"] = "Kullanicilar";
+    var roles = (IReadOnlyList<RoleDto>)ViewBag.Roles;
+}
+
+<div class="panel mb-3">
+    <h5>Personel Olustur</h5>
+    <form asp-action="CreateEmployee" method="post" class="row g-2">
+        @Html.AntiForgeryToken()
+        <div class="col-md-2"><input name="firstName" class="form-control" placeholder="Ad" required /></div>
+        <div class="col-md-2"><input name="lastName" class="form-control" placeholder="Soyad" required /></div>
+        <div class="col-md-3"><input name="email" type="email" class="form-control" placeholder="E-posta" required /></div>
+        <div class="col-md-2"><input name="password" type="password" class="form-control" placeholder="Sifre" required /></div>
+        <div class="col-md-2">
+            <select name="role" class="form-select">
+                @foreach (var role in roles.Where(x => x.Name != RoleNames.Musteri))
+                {
+                    <option value="@role.Name">@role.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-1"><button class="btn btn-dark w-100">Ekle</button></div>
+    </form>
+</div>
+
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Aktif</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td><span class="status-pill">@user.Role</span></td>
+                <td>@(user.IsActive ? "Evet" : "Hayir")</td>
+                <td class="text-end">
+                    <form asp-action="@(user.IsActive ? "DeactivateUser" : "ActivateUser")" asp-route-id="@user.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-secondary">@(user.IsActive ? "Pasifleştir" : "Aktifleştir")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

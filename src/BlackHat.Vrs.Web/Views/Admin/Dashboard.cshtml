@@ -1,0 +1,75 @@
+@model AdminDashboardPageViewModel
+@{
+    ViewData["Title"] = "Ana Ekran";
+    var d = Model.Dashboard;
+    var maxVolume = Math.Max(1, d.MonthlyServiceVolume.Select(x => x.Count).DefaultIfEmpty(0).Max());
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="metric"><div class="label">Toplam Is Emri</div><div class="value">@d.TotalWorkOrdersThisMonth</div></div></div>
+    <div class="col-md-3"><div class="metric"><div class="label">Aylik Gelir</div><div class="value">@d.TotalRevenueThisMonth.ToString("C0")</div></div></div>
+    <div class="col-md-3"><div class="metric"><div class="label">Kritik Stok</div><div class="value">@d.CriticalStockCount</div></div></div>
+    <div class="col-md-3"><div class="metric"><div class="label">Bekleyen Randevu</div><div class="value">@d.PendingAppointmentsCount</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="panel">
+            <h5>Aylik Servis Hacmi</h5>
+            <div class="chart-bars">
+                @foreach (var item in d.MonthlyServiceVolume)
+                {
+                    var height = 24 + (item.Count * 170 / maxVolume);
+                    <div class="chart-bar" style="height:@(height)px" title="@item.Count is emri">
+                        <span>@item.Month/@item.Year.ToString().Substring(2)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel h-100">
+            <h5>En Cok Kullanilan Parcalar</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Parca</th><th>Adet</th><th>Tutar</th></tr></thead>
+                <tbody>
+                @foreach (var part in d.TopUsedParts)
+                {
+                    <tr><td>@part.PartName</td><td>@part.Quantity</td><td>@part.TotalAmount.ToString("C0")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5>Son Is Emirleri</h5>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>No</th><th>Musteri</th><th>Durum</th><th>Tutar</th></tr></thead>
+                <tbody>
+                @foreach (var row in d.RecentWorkOrders)
+                {
+                    <tr><td>@row.WorkOrderNo</td><td>@row.CustomerName</td><td><span class="status-pill">@row.Status</span></td><td>@row.TotalAmount.ToString("C0")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5>Son Faturalar</h5>
+            <table class="table table-sm align-middle">
+                <thead><tr><th>No</th><th>Musteri</th><th>Tarih</th><th>Genel Toplam</th></tr></thead>
+                <tbody>
+                @foreach (var row in d.RecentInvoices)
+                {
+                    <tr><td>@row.InvoiceNo</td><td>@row.CustomerName</td><td>@row.IssueDate.ToShortDateString()</td><td>@row.GrandTotal.ToString("C0")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

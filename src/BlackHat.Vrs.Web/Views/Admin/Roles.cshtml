@@ -1,0 +1,15 @@
+@model IReadOnlyList<RoleDto>
+@{
+    ViewData["Title"] = "Roller";
+}
+<div class="panel">
+    <table class="table">
+        <thead><tr><th>Id</th><th>Rol</th></tr></thead>
+        <tbody>
+        @foreach (var role in Model)
+        {
+            <tr><td>@role.Id</td><td>@role.Name</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

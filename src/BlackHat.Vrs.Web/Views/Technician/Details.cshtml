@@ -1,0 +1,85 @@
+@model WorkOrderDto
+@{
+    ViewData["Title"] = "Is Emri Detayi";
+    var parts = (IReadOnlyList<SparePartDto>)ViewBag.Parts;
+}
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <h5>@Model.WorkOrderNo</h5>
+            <dl class="row">
+                <dt class="col-4">Musteri</dt><dd class="col-8">@Model.CustomerName</dd>
+                <dt class="col-4">Arac</dt><dd class="col-8">@Model.Plate - @Model.VehicleModel</dd>
+                <dt class="col-4">Durum</dt><dd class="col-8"><span class="status-pill">@Model.Status</span></dd>
+                <dt class="col-4">Ariza</dt><dd class="col-8">@Model.FaultDescription</dd>
+            </dl>
+            <form asp-action="Start" asp-route-id="@Model.Id" method="post" class="mb-2">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-outline-dark" disabled="@(Model.Status != WorkOrderStatus.UstaAtandi)">Baslat</button>
+            </form>
+            <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-dark" disabled="@Model.IsLocked">Tamamla</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel">
+            <h5>Teknik Notlar</h5>
+            <form asp-action="Notes" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <textarea name="technicalNotes" class="form-control mb-2" rows="5">@Model.TechnicalNotes</textarea>
+                <button class="btn btn-dark" disabled="@Model.IsLocked">Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5>Kullanilan Parcalar</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Parca</th><th>Adet</th><th>Tutar</th></tr></thead>
+                <tbody>
+                @foreach (var part in Model.Parts)
+                {
+                    <tr><td>@part.PartName</td><td>@part.Quantity</td><td>@part.LineTotal.ToString("C0")</td></tr>
+                }
+                </tbody>
+            </table>
+            <form asp-action="AddPart" asp-route-id="@Model.Id" method="post" class="row g-2">
+                @Html.AntiForgeryToken()
+                <div class="col-md-7">
+                    <select name="sparePartId" class="form-select">
+                        @foreach (var part in parts)
+                        {
+                            <option value="@part.Id">@part.PartName - stok @part.StockQuantity @(part.IsCriticalStock ? "(Kritik)" : "")</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2"><input name="quantity" type="number" min="1" value="1" class="form-control" /></div>
+                <div class="col-md-3"><button class="btn btn-dark w-100" disabled="@Model.IsLocked">Ekle</button></div>
+                <div class="col-12 form-check ms-2">
+                    <input class="form-check-input" type="checkbox" name="createProcurementRequestIfInsufficient" value="true" id="procure" />
+                    <label class="form-check-label" for="procure">Stok yetersizse tedarik talebi ac</label>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5>Secilen Hizmetler</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Hizmet</th><th>Adet</th><th>Tutar</th></tr></thead>
+                <tbody>
+                @foreach (var service in Model.Services)
+                {
+                    <tr><td>@service.ServiceName</td><td>@service.Quantity</td><td>@service.LineTotal.ToString("C0")</td></tr>
+                }
+                </tbody>
+            </table>
+            <div class="text-end fw-bold">Toplam: @Model.TotalAmount.ToString("C0")</div>
+        </div>
+    </div>
+</div>

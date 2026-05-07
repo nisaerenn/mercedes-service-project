@@ -1,0 +1,43 @@
+@model InvoiceDto
+@{
+    ViewData["Title"] = "Fatura Detayi";
+}
+<div class="print-actions mb-3">
+    <button class="btn btn-dark" onclick="window.print()">Yazdir</button>
+</div>
+<div class="panel">
+    <div class="d-flex justify-content-between mb-4">
+        <div>
+            <h3>Mercedes-Benz Yetkili Servisi</h3>
+            <div class="text-muted">Fatura No: @Model.InvoiceNo</div>
+        </div>
+        <div class="text-end">
+            <div>@Model.IssueDate.ToString("dd.MM.yyyy HH:mm")</div>
+            <div>@Model.CustomerName</div>
+            <div>@Model.Plate / @Model.VehicleVin</div>
+        </div>
+    </div>
+    <h5>Hizmetler</h5>
+    <table class="table table-sm"><thead><tr><th>Hizmet</th><th>Adet</th><th>Birim</th><th>Tutar</th></tr></thead><tbody>
+    @foreach (var service in Model.Services)
+    {
+        <tr><td>@service.ServiceName</td><td>@service.Quantity</td><td>@service.UnitPrice.ToString("C0")</td><td>@service.LineTotal.ToString("C0")</td></tr>
+    }
+    </tbody></table>
+    <h5>Parcalar</h5>
+    <table class="table table-sm"><thead><tr><th>Parca</th><th>Adet</th><th>Birim</th><th>Tutar</th></tr></thead><tbody>
+    @foreach (var part in Model.Parts)
+    {
+        <tr><td>@part.PartName</td><td>@part.Quantity</td><td>@part.UnitPrice.ToString("C0")</td><td>@part.LineTotal.ToString("C0")</td></tr>
+    }
+    </tbody></table>
+    <div class="row justify-content-end">
+        <div class="col-md-4">
+            <table class="table">
+                <tr><th>Ara Toplam</th><td class="text-end">@Model.SubTotal.ToString("C0")</td></tr>
+                <tr><th>KDV %@Model.VatRate</th><td class="text-end">@Model.VatAmount.ToString("C0")</td></tr>
+                <tr><th>Genel Toplam</th><td class="text-end fw-bold">@Model.GrandTotal.ToString("C0")</td></tr>
+            </table>
+        </div>
+    </div>
+</div>

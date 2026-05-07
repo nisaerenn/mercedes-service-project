@@ -1,0 +1,39 @@
+@model SparePartDto
+@{
+    ViewData["Title"] = "Yedek Parca Duzenle";
+}
+
+<div class="panel">
+    <form asp-action="EditSparePart" asp-route-id="@Model.Id" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div class="col-md-6">
+            <label class="form-label">Parca adi</label>
+            <input name="partName" value="@Model.PartName" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Parca kodu</label>
+            <input name="partCode" value="@Model.PartCode" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Stok miktari</label>
+            <input name="stockQuantity" value="@Model.StockQuantity" type="number" min="0" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Fiyat</label>
+            <input name="unitPrice" value="@Model.UnitPrice" type="number" step="0.01" min="0" class="form-control" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Stok esik degeri</label>
+            <input name="criticalThreshold" value="@Model.CriticalThreshold" type="number" min="0" class="form-control" required />
+        </div>
+        <div class="col-12 form-check ms-2">
+            <input name="isActive" value="true" class="form-check-input" type="checkbox" id="isActive" @(Model.IsActive ? "checked" : "") />
+            <input name="isActive" value="false" type="hidden" />
+            <label class="form-check-label" for="isActive">Aktif</label>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-dark">Guncelle</button>
+            <a class="btn btn-outline-secondary" asp-action="SpareParts">Geri don</a>
+        </div>
+    </form>
+</div>

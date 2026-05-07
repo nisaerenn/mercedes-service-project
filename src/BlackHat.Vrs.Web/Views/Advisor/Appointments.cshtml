@@ -1,0 +1,30 @@
+@model IReadOnlyList<AppointmentDto>
+@{
+    ViewData["Title"] = "Danisman Randevular";
+}
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Tarih</th><th>Saat</th><th>Musteri</th><th>Arac</th><th>Durum</th><th>Aciklama</th><th>Islem</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AppointmentDate</td><td>@item.AppointmentTime.ToString("HH:mm")</td><td>@item.CustomerName</td><td>@item.Plate</td><td><span class="status-pill">@item.Status</span></td><td>@item.Description</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-2">
+                    @if (item.Status == AppointmentStatus.Beklemede)
+                    {
+                        <form asp-action="Approve" asp-route-id="@item.Id" method="post">@Html.AntiForgeryToken()<button class="btn btn-sm btn-dark">Onayla</button></form>
+                        <form asp-action="Reject" asp-route-id="@item.Id" method="post" class="d-flex gap-1">@Html.AntiForgeryToken()<input name="reason" class="form-control form-control-sm" placeholder="Neden" /><button class="btn btn-sm btn-outline-secondary">Reddet</button></form>
+                    }
+                    @if (item.Status == AppointmentStatus.Onaylandi)
+                    {
+                        <form asp-action="CreateWorkOrder" asp-route-id="@item.Id" method="post" class="d-flex gap-1">@Html.AntiForgeryToken()<input name="faultDescription" class="form-control form-control-sm" placeholder="Ariza aciklamasi" /><button class="btn btn-sm btn-dark">Is emri</button></form>
+                    }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

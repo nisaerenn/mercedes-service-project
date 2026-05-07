@@ -1,0 +1,84 @@
+@model CustomerVehiclesPageViewModel
+@{
+    ViewData["Title"] = "Araclarim";
+
+    static string VehicleImageFile(string modelName)
+    {
+        return modelName
+            .ToLowerInvariant()
+            .Replace(" ", "-")
+            .Replace("ı", "i")
+            .Replace("ş", "s")
+            .Replace("ğ", "g")
+            .Replace("ü", "u")
+            .Replace("ö", "o")
+            .Replace("ç", "c");
+    }
+
+    static string VehicleImageStyle(string modelName)
+    {
+        return $"--model-image: url('/images/vehicles/{VehicleImageFile(modelName)}.jpg')";
+    }
+}
+<div class="panel mb-3">
+    <h5>Arac Ekle</h5>
+    <form asp-action="AddVehicle" method="post" class="row g-2">
+        @Html.AntiForgeryToken()
+        <div class="col-md-3"><input name="Vin" class="form-control" maxlength="17" minlength="17" placeholder="17 karakter VIN" required /></div>
+        <div class="col-md-2"><input name="Plate" class="form-control" placeholder="Plaka" required /></div>
+        <div class="col-md-3">
+            <select name="Model" class="form-select" required>
+                <option value="">Model secin</option>
+                @foreach (var vehicleModel in Model.VehicleModels)
+                {
+                    <option value="@vehicleModel.ModelName">@vehicleModel.ModelName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><input name="ModelYear" type="number" class="form-control" placeholder="Yil" required /></div>
+        <div class="col-md-2"><button class="btn btn-dark w-100">Kaydet</button></div>
+    </form>
+</div>
+<div class="panel mb-3">
+    <h5>Mercedes Model Galerisi</h5>
+    <div class="vehicle-model-grid">
+        @foreach (var vehicleModel in Model.VehicleModels)
+        {
+            <div class="vehicle-model-card" style="@VehicleImageStyle(vehicleModel.ModelName)">
+                <div class="vehicle-model-card__body">
+                    <p class="vehicle-model-card__title">@vehicleModel.ModelName</p>
+                    <span class="vehicle-model-card__meta">Mercedes-Benz</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>VIN</th><th>Plaka</th><th>Model</th><th>Yil</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var vehicle in Model.Vehicles)
+        {
+            <tr>
+                <td>@vehicle.Vin</td><td>@vehicle.Plate</td><td><span class="vehicle-row-model"><span class="vehicle-thumb" style="@VehicleImageStyle(vehicle.Model)"></span>@vehicle.Model</span></td><td>@vehicle.ModelYear</td><td>@(vehicle.IsActive ? "Aktif" : "Pasif")</td>
+                <td class="text-end">
+                    @if (vehicle.IsActive)
+                    {
+                        <form asp-action="DeactivateVehicle" asp-route-vin="@vehicle.Vin" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-secondary">Pasiflestir</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="ActivateVehicle" asp-route-vin="@vehicle.Vin" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-dark">Aktiflestir</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

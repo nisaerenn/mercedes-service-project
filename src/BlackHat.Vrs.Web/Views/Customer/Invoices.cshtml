@@ -1,0 +1,18 @@
+@model IReadOnlyList<InvoiceDto>
+@{
+    ViewData["Title"] = "Faturalarim";
+}
+<div class="panel">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Fatura No</th><th>Is Emri</th><th>Tarih</th><th>Genel Toplam</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var invoice in Model)
+        {
+            <tr>
+                <td>@invoice.InvoiceNo</td><td>@invoice.WorkOrderNo</td><td>@invoice.IssueDate.ToShortDateString()</td><td>@invoice.GrandTotal.ToString("C0")</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-dark" asp-action="InvoiceDetails" asp-route-id="@invoice.Id">Detay</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

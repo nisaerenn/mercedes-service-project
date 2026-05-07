@@ -1,0 +1,6 @@
+@BlackHat.Vrs.Api_HostAddress = http://localhost:5190
+
+GET {{BlackHat.Vrs.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
